@@ -1,0 +1,40 @@
+name: HealthSync
+options:
+  bundleIdPrefix: com.enzomuhlinghaus
+  deploymentTarget:
+    iOS: "17.0"
+  createIntermediateGroups: true
+packages:
+  OpenWearablesHealthSDK:
+    url: https://github.com/the-momentum/open_wearables_ios_sdk
+    from: "0.13.0"
+targets:
+  HealthSync:
+    type: application
+    platform: iOS
+    sources: [HealthSync]
+    dependencies:
+      - package: OpenWearablesHealthSDK
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.enzomuhlinghaus.healthsync
+        SWIFT_VERSION: "5.0"
+        CODE_SIGN_ENTITLEMENTS: HealthSync/HealthSync.entitlements
+        TARGETED_DEVICE_FAMILY: "1"
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        GENERATE_INFOPLIST_FILE: NO
+    info:
+      path: HealthSync/Info.plist
+      properties:
+        CFBundleDisplayName: HealthSync
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        NSHealthShareUsageDescription: "Sync your health data (heart rate, HRV, resting heart rate, sleep, weight, steps) to your personal Open Wearables platform."
+        UIBackgroundModes:
+          - fetch
+          - processing
+        BGTaskSchedulerPermittedIdentifiers:
+          - com.openwearables.healthsdk.task.refresh
+          - com.openwearables.healthsdk.task.process
