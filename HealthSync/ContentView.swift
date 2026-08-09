@@ -9,14 +9,8 @@ final class SyncModel: ObservableObject {
 
     private let sdk = OpenWearablesHealthSDK.shared
 
-    private let healthTypes: [HealthDataType] = [
-        .steps,
-        .heartRate,
-        .restingHeartRate,
-        .heartRateVariabilitySDNN,
-        .bodyMass,
-        .sleep,
-    ]
+    /// All HealthKit types the SDK supports — request everything.
+    private let healthTypes: [HealthDataType] = HealthDataType.allCases
 
     init() {
         sdk.onLog = { [weak self] message in
