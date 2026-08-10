@@ -12,7 +12,10 @@ targets:
   HealthSync:
     type: application
     platform: iOS
-    sources: [HealthSync]
+    sources:
+      - path: HealthSync
+        excludes:
+          - Secrets.example.swift
     dependencies:
       - package: OpenWearablesHealthSDK
     settings:
