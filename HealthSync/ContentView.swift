@@ -9,8 +9,22 @@ final class SyncModel: ObservableObject {
 
     private let sdk = OpenWearablesHealthSDK.shared
 
-    /// All HealthKit types the SDK supports — request everything.
-    private let healthTypes: [HealthDataType] = HealthDataType.allCases
+    /// The HealthKit types we actually consume. Keeping this list small (instead
+    /// of all 84 SDK types) speeds sync enormously: the SDK's round-robin engine
+    /// divides each upload chunk across every tracked type, so fewer types = far
+    /// larger chunks per type and far fewer per-round HealthKit queries.
+    private let healthTypes: [HealthDataType] = [
+        .steps,
+        .distanceWalkingRunning,
+        .activeEnergy,
+        .heartRate,
+        .restingHeartRate,
+        .heartRateVariabilitySDNN,
+        .vo2Max,
+        .bodyMass,
+        .sleep,
+        .workout,
+    ]
 
     init() {
         sdk.onLog = { [weak self] message in
@@ -38,7 +52,12 @@ final class SyncModel: ObservableObject {
     }
 
     func startSync() {
-        sdk.startBackgroundSync { [weak self] started in
+        // Bound the export window to 90 days. Without this the SDK does a FULL
+        // export of all Apple Health history, and it re-triggers that full export
+        // on every reinstall (free signing wipes its anchors). 90 days covers the
+        // digests and keeps reinstall re-exports fast. mellotron stays analysis-only;
+        // the iPhone remains the full archive.
+        sdk.startBackgroundSync(syncDaysBack: 90) { [weak self] started in
             DispatchQueue.main.async {
                 self?.isSyncing = started
                 self?.appendLog(started ? "Background sync started" : "Background sync failed to start")
